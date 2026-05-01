@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🚀 Ultimate Finance Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* 1. Dark Mode Base & Custom Properties */
+    :root {
+      --bg-color: #1a1a2e;
+      --card-bg: #202c3f;
+      --text-color: #e4e6eb;
+      --primary-color: #4a90e2; /* Blue */
+      --success-color: #00b894; /* Green */
+      --danger-color: #e15f41;  /* Red/Orange */
+      --border-color: #3e445b;
+      --shadow-color: rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg-color);
+      margin: 0;
+      padding: 20px;
+      color: var(--text-color);
+    }
+
+    .dashboard {
+      max-width: 1100px;
+      margin: auto;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 35px;
+      box-shadow: 0 10px 30px var(--shadow-color);
+      border: 1px solid var(--border-color);
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--text-color);
+      margin-bottom: 40px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* Enhanced Cards with Flex Layout */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      padding: 25px;
+      background: #2a3853;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      transition: all 0.3s ease-in-out;
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px var(--shadow-color);
+    }
+
+    .card-title {
+      font-size: 0.9em;
+      color: #92a4b8;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 1.5em;
+      font-weight: 600;
+    }
+
+    .card.balance strong { color: var(--primary-color); }
+    .card.income strong { color: var(--success-color); }
+    .card.expense strong { color: var(--danger-color); }
+    .card.profitloss strong { color: #f5c400; }
+
+    /* Radial Progress Bar Styling */
+    .progress-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      background: conic-gradient(
+        var(--primary-color) 0%,
+        var(--border-color) 0%
+      );
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.8em;
+      color: var(--text-color);
+      font-weight: 700;
+    }
+
+    .progress-circle span {
+      background: #2a3853;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    /* Form and Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    
+    .filter-group {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .form {
+      display: flex;
+      gap: 10px;
+      flex-grow: 1;
+      flex-wrap: wrap; /* Added for better responsiveness */
+    }
+
+    input, select, button {
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #1a1a2e;
+      color: var(--text-color);
+    }
+
+    .form input:not([type="date"]), .form select:not(#category-filter) {
+        flex: 1;
+        min-width: 120px; /* Ensures inputs don't get too small */
+    }
+
+    input[type="number"], input[type="date"], select#category {
+        max-width: 150px;
+    }
+    
+    .filter-group select {
+        width: 150px;
+        flex: none;
+    }
+
+    button {
+      background: var(--primary-color);
+      color: white;
+      cursor: pointer;
+      flex: none;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #3a79c9;
+    }
+
+    /* Transaction History */
+    ul {
+      list-style: none;
+      padding: 0;
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+    }
+
+    li {
+      background: #2a3853;
+      padding: 15px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 8px;
+      transition: background 0.2s;
+      border-left: 5px solid;
+    }
+
+    li:hover {
+        background: #3e445b;
+    }
+
+    li.income { border-color: var(--success-color); }
+    li.expense { border-color: var(--danger-color); }
+
+    .transaction-details {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+    }
+
+    .transaction-meta {
+        font-size: 0.75em;
+        color: #92a4b8;
+        margin-top: 3px;
+    }
+    
+    .transaction-meta span:first-child {
+        margin-right: 10px;
+        font-weight: 600;
+    }
+
+    .delete-btn {
+      color: var(--danger-color);
+      font-weight: bold;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 5px;
+      transition: background 0.2s;
+    }
+    
+    .delete-btn:hover {
+        background: rgba(225, 95, 65, 0.2);
+    }
+
+    /* Data Visualization */
+    .chart-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .chart-container {
+        padding: 20px;
+        background: #2a3853;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+    
+    .chart-container h3 {
+        text-align: center;
+        color: var(--text-color);
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 1.1em;
+    }
+
+    .expense-change {
+      text-align: center;
+      font-size: 15px;
+      margin-bottom: 25px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+  <h2>🚀 Ultimate Finance Tracker Dashboard</h2>
+
+  <div class="cards">
+    <div class="card balance">
+        <div class="progress-circle" id="balance-circle"><span>Bal</span></div>
+        <div class="card-title">Net Balance</div>
+        <strong id="balance">₹0</strong>
+    </div>
+    <div class="card income">
+        <div class="progress-circle" id="income-circle"><span>Inc</span></div>
+        <div class="card-title">Total Income</div>
+        <strong id="income">₹0</strong>
+    </div>
+    <div class="card expense">
+        <div class="progress-circle" id="expense-circle"><span>Exp</span></div>
+        <div class="card-title">Total Expense</div>
+        <strong id="expense">₹0</strong>
+    </div>
+    <div class="card profitloss">
+        <div class="progress-circle" id="pl-circle"><span>P/L</span></div>
+        <div class="card-title">Profit/Loss</div>
+        <strong id="profitLoss">₹0</strong>
+    </div>
+  </div>
+
+  <div class="expense-change" id="expenseChange">No expense data yet.</div>
+
+  <div class="controls">
+      <form class="form" id="form">
+        <input type="text" id="desc" placeholder="Description" required />
+        <input type="number" id="amount" placeholder="Amount (₹)" step="0.01" required />
+        <select id="category" required>
+            <option value="" disabled selected>Select Category</option>
+            <option value="Salary">Salary (Income)</option>
+            <option value="Investments">Investments (Income)</option>
+            <option value="Food">Food (Expense)</option>
+            <option value="Bills">Bills (Expense)</option>
+            <option value="Groceries">Groceries (Expense)</option>
+            <option value="Entertainment">Entertainment (Expense)</option>
+            <option value="Other">Other</option>
+        </select>
+        <input type="date" id="date" required value="" />
+        <button type="submit">Add Transaction</button>
+      </form>
+      
+      <div class="filter-group">
+          <select id="history-filter">
+              <option value="all">View All</option>
+              <option value="income">View Income</option>
+              <option value="expense">View Expenses</option>
+              <optgroup label="Filter by Category">
+                <option value="Salary">Category: Salary</option>
+                <option value="Investments">Category: Investments</option>
+                <option value="Food">Category: Food</option>
+                <option value="Bills">Category: Bills</option>
+                <option value="Groceries">Category: Groceries</option>
+                <option value="Entertainment">Category: Entertainment</option>
+                <option value="Other">Category: Other</option>
+              </optgroup>
+          </select>
+          <select id="sort-filter">
+              <option value="latest">Sort by Latest</option>
+              <option value="oldest">Sort by Oldest</option>
+              <option value="highest">Highest Amount</option>
+              <option value="lowest">Lowest Amount</option>
+          </select>
+      </div>
+  </div>
+
+  <ul id="history"></ul>
+
+  <div class="chart-group">
+      <div class="chart-container">
+          <h3>Income vs. Expense Distribution</h3>
+          <canvas id="main-chart"></canvas>
+      </div>
+      <div class="chart-container">
+          <h3>Category Spending Breakdown</h3>
+          <canvas id="category-chart"></canvas>
+      </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // --- DOM Elements ---
+  const balanceEl = document.getElementById("balance");
+  const incomeEl = document.getElementById("income");
+  const expenseEl = document.getElementById("expense");
+  const profitLossEl = document.getElementById("profitLoss");
+  const historyEl = document.getElementById("history");
+  const form = document.getElementById("form");
+  const desc = document.getElementById("desc");
+  const amount = document.getElementById("amount");
+  const dateInput = document.getElementById("date");
+  const categoryInput = document.getElementById("category"); // New Category Input
+  const expenseChangeEl = document.getElementById("expenseChange");
+  const sortFilterEl = document.getElementById("sort-filter");
+  const historyFilterEl = document.getElementById("history-filter"); // New History Filter
+
+  // --- Initial Data ---
+  dateInput.valueAsDate = new Date();
+  let transactions = [];
+  let previousExpense = 0;
+  
+  // --- Utility Functions ---
+
+  function formatCurrency(value) {
+      return `₹${Math.abs(value).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
+  }
+
+  function updateRadialProgress(elementId, value, maxValue, color) {
+    const circle = document.getElementById(elementId);
+    let percentage = (maxValue === 0) ? 0 : Math.min(100, Math.round((Math.abs(value) / maxValue) * 100));
+    percentage = isNaN(percentage) ? 0 : percentage;
+
+    if (elementId === 'balance-circle') {
+        const totalIncome = parseFloat(document.getElementById('income').innerText.replace(/[^0-9.-]+/g,""));
+        percentage = (totalIncome === 0) ? 0 : Math.min(100, Math.round((value / totalIncome) * 100));
+        percentage = isNaN(percentage) ? 0 : percentage;
+    }
+
+    circle.style.background = `conic-gradient(
+      ${color} ${percentage}%,
+      var(--border-color) ${percentage}%
+    )`;
+    circle.querySelector('span').innerText = (elementId === 'balance-circle' && value < 0) ? 'Neg' : `${percentage}%`;
+  }
+
+  function renderHistory() {
+    historyEl.innerHTML = "";
+    
+    let filteredTransactions = [...transactions];
+    const filterBy = historyFilterEl.value;
+    const sortBy = sortFilterEl.value;
+
+    // 1. Apply Filtering
+    if (filterBy === 'income') {
+        filteredTransactions = filteredTransactions.filter(t => t.amount > 0);
+    } else if (filterBy === 'expense') {
+        filteredTransactions = filteredTransactions.filter(t => t.amount < 0);
+    } else if (filterBy !== 'all') {
+        // Filter by Category
+        filteredTransactions = filteredTransactions.filter(t => t.category === filterBy);
+    }
+
+    // 2. Apply Sorting
+    switch(sortBy) {
+        case 'oldest':
+            filteredTransactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+            break;
+        case 'highest':
+            filteredTransactions.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+            break;
+        case 'lowest':
+            filteredTransactions.sort((a, b) => Math.abs(a.amount) - Math.abs(b.amount));
+            break;
+        case 'latest':
+        default:
+            filteredTransactions.sort((a, b) => b.id - a.id);
+            break;
+    }
+
+    // 3. Render the list
+    filteredTransactions.forEach(t => {
+      const li = document.createElement("li");
+      li.classList.add(t.amount > 0 ? "income" : "expense");
+      li.innerHTML = `
+        <div class="transaction-details">
+            ${t.desc} - <strong>${formatCurrency(t.amount)}</strong>
+            <span class="transaction-meta">
+                <span>Category: ${t.category}</span> |
+                <span>Date: ${t.date}</span>
+            </span>
+        </div>
+        <span class="delete-btn" onclick="deleteTransaction(${t.id})">✖</span>
+      `;
+      historyEl.appendChild(li);
+    });
+  }
+
+  // --- Main Update Function ---
+
+  function updateDashboard() {
+    let income = 0, expense = 0;
+
+    transactions.forEach(t => {
+      if (t.amount > 0) income += t.amount;
+      else expense += Math.abs(t.amount);
+    });
+
+    const balance = income - expense;
+    const profitOrLoss = income - expense;
+    const totalTransactions = income + expense;
+
+    // 1. Update DOM Text
+    balanceEl.innerText = formatCurrency(balance);
+    incomeEl.innerText = formatCurrency(income);
+    expenseEl.innerText = formatCurrency(expense);
+
+    if (profitOrLoss >= 0) {
+      profitLossEl.innerText = `Profit: ${formatCurrency(profitOrLoss)}`;
+      profitLossEl.style.color = profitOrLoss > 0 ? "var(--success-color)" : "#f5c400";
+    } else {
+      profitLossEl.innerText = `Loss: ${formatCurrency(profitOrLoss)}`;
+      profitLossEl.style.color = "var(--danger-color)";
+    }
+
+    // 2. Update Radial Progress Bars
+    updateRadialProgress("balance-circle", balance, totalTransactions, "var(--primary-color)");
+    updateRadialProgress("income-circle", income, totalTransactions, "var(--success-color)");
+    updateRadialProgress("expense-circle", expense, totalTransactions, "var(--danger-color)");
+    updateRadialProgress("pl-circle", balance, income, "#f5c400"); 
+
+    // 3. Expense change indicator (Styling copied from previous update)
+    if (previousExpense !== 0) {
+      const diff = expense - previousExpense;
+      const percent = ((diff / previousExpense) * 100).toFixed(1);
+      
+      expenseChangeEl.style.color = "var(--text-color)";
+      expenseChangeEl.style.fontWeight = "600";
+      if (diff > 0) {
+        expenseChangeEl.innerHTML = `🔥 Expense **increased** by ${formatCurrency(diff)} (${percent}%) compared to previous state.`;
+        expenseChangeEl.style.backgroundColor = 'rgba(225, 95, 65, 0.3)';
+      } else if (diff < 0) {
+        expenseChangeEl.innerHTML = `🧊 Expense **decreased** by ${formatCurrency(diff)} (${Math.abs(percent)}%) compared to previous state.`;
+        expenseChangeEl.style.backgroundColor = 'rgba(0, 184, 148, 0.3)';
+      } else {
+        expenseChangeEl.innerHTML = `⚡ No significant change in expenses.`;
+        expenseChangeEl.style.backgroundColor = 'rgba(74, 144, 226, 0.3)';
+      }
+    } else {
+        expenseChangeEl.style.backgroundColor = 'transparent';
+        expenseChangeEl.style.fontWeight = "400";
+        expenseChangeEl.innerHTML = 'No expense data yet.';
+    }
+    previousExpense = expense;
+
+    // 4. Render History & Charts
+    renderHistory();
+    updateMainChart(income, expense);
+    updateCategoryChart(); // New category chart function
+  }
+
+  // --- Event Listeners ---
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const amt = parseFloat(amount.value);
+    const dateVal = dateInput.value;
+    const categoryVal = categoryInput.value; // Get category
+
+    if (desc.value.trim() && amt !== 0 && !isNaN(amt) && dateVal && categoryVal) {
+      transactions.push({
+        id: Date.now(),
+        desc: desc.value.trim(),
+        amount: amt,
+        date: dateVal,
+        category: categoryVal // Store category
+      });
+      desc.value = "";
+      amount.value = "";
+      categoryInput.value = ""; // Reset category
+      dateInput.valueAsDate = new Date();
+      updateDashboard();
+    }
+  });
+
+  sortFilterEl.addEventListener("change", renderHistory);
+  historyFilterEl.addEventListener("change", renderHistory); // Added history filter listener
+
+  function deleteTransaction(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    updateDashboard();
+  }
+
+  // --- Chart Setup ---
+
+  let mainChart;
+  function updateMainChart(income, expense) {
+    const ctx = document.getElementById("main-chart").getContext("2d");
+
+    if (mainChart) mainChart.destroy();
+
+    mainChart = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Income", "Expense"],
+        datasets: [{
+          data: [income, expense],
+          backgroundColor: ["var(--success-color)", "var(--danger-color)"],
+          hoverBackgroundColor: ["#00e6c6", "#ff7a5e"],
+          borderWidth: 2,
+          borderColor: 'var(--card-bg)'
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: 'var(--text-color)' } } },
+      },
+    });
+  }
+  
+  // NEW CHART: Category Spending Breakdown
+  let categoryChart;
+  function updateCategoryChart() {
+    const ctx = document.getElementById("category-chart").getContext("2d");
+    
+    // Aggregate spending/earning by category
+    const categorySummary = transactions.reduce((acc, t) => {
+        // Only focus on expenses for this breakdown for a clearer view
+        if (t.amount < 0) {
+            acc[t.category] = (acc[t.category] || 0) + Math.abs(t.amount);
+        }
+        return acc;
+    }, {});
+    
+    const labels = Object.keys(categorySummary);
+    const data = Object.values(categorySummary);
+
+    if (categoryChart) categoryChart.destroy();
+
+    categoryChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Total Spent",
+          data: data,
+          backgroundColor: labels.map(() => 'var(--danger-color)'), // Use expense color
+          borderColor: 'var(--danger-color)',
+          borderWidth: 1
+        }],
+      },
+      options: {
+        indexAxis: 'y', // Horizontal bars
+        responsive: true,
+        scales: {
+            x: {
+                beginAtZero: true,
+                ticks: { color: 'var(--text-color)' },
+                grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            },
+            y: {
+                ticks: { color: 'var(--text-color)' },
+                grid: { color: 'rgba(255, 255, 255, 0.1)' }
+            }
+        },
+        plugins: { legend: { display: false } },
+      },
+    });
+  }
+
+  updateDashboard();
+</script>
+
+</body>
+</html>
